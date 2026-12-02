@@ -34,7 +34,7 @@
     { "chemin": ".editorconfig", "sha256": "6a59032fce76c65bb33495843a5e10ebf429a1a932b3c0119a269539bdd0fffc", "bloc": "#" },
     { "chemin": ".gitattributes", "sha256": "40d3de13a559535528c39a33192b1ec0e5f0f47671226104f731dc84a17cb2f8", "bloc": "#" },
     { "chemin": ".githooks/pre-commit", "sha256": "37fbbd822071e8ede18798f58d5676930749d5ad75e13acbaee82aad4ff00168" },
-    { "chemin": ".githooks/pre-push", "sha256": "6af275448da3e38f009de4fc03d097e7c5e12d824e9eb9d2c2d5cf8a7ac5edb7" },
+    { "chemin": ".githooks/pre-push", "sha256": "398ddd8366eabe31700c78965a9ce0ce65574ce4401a100d80ec9cc136132bd2" },
     { "chemin": ".gitignore", "sha256": "c8bde9002a51f51b675b2854944a495b24bbfa9e438d2abe7a53ea946fd4585c", "bloc": "#" },
     { "chemin": "CLAUDE.md", "sha256": "82d93aa559ce3dbcc2b519736ed3dd36a73636cd3429529a9c6322643e61632a" },
     { "chemin": "tools/commun/New-Icones.ps1", "sha256": "dd5744a51dd698c568d6865eddce1c931f5be67eab0fabfaa35cdcbd74275084" },
