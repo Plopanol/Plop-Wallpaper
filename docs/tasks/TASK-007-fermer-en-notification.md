@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-005
 - **Dernière mise à jour :** 2026-11-15
+- **Tag :** Legacy
 
 ## Résultat attendu
 

@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-003
 - **Dernière mise à jour :** 2026-11-14
+- **Tag :** Legacy
 - **Objectif :** regrouper les réglages par usage, choisir une image par écran et suivre le thème des applications Windows.
 - **Critères d’acceptation :**
   - [x] Un sélecteur d’écran commun dessert les rubriques Rotation, Unique et Générale.

@@ -5,6 +5,7 @@
 - **Priorité :** Haute
 - **Dépendances :** TASK-005
 - **Dernière mise à jour :** 2026-11-14
+- **Tag :** Legacy
 - **Fichiers concernés :** `src/`, `LICENSE`, `tools/livrable.ps1`, documentation associée.
 - **Objectif :** Corriger les anomalies de la revue, rendre les réglages par écran lisibles et appliquer la licence MIT au projet.
 

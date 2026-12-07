@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-004
 - **Dernière mise à jour :** 2026-11-14
+- **Tag :** Legacy
 - **Objectif :** contrôler les rotations depuis la zone de notification et proposer un ordre aléatoire.
 - **Critères d’acceptation :**
   - [x] Réduire masque la fenêtre et affiche une icône. Le menu de l’icône permet de rouvrir ou de quitter l’application. L’icône revient après un redémarrage d’Explorer.

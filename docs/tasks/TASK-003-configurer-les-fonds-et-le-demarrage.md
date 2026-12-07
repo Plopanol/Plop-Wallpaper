@@ -5,6 +5,7 @@
 - **Priorité :** Normale
 - **Dépendances :** TASK-002
 - **Dernière mise à jour :** 2026-11-14
+- **Tag :** Legacy
 - **Fichiers concernés :** code de gestion des fonds, de rotation, de configuration et de l’interface Win32.
 - **Objectif :** régler l’affichage des images selon l’orientation de l’écran, la cadence générale de changement des fonds et le lancement de l’application à l’ouverture de session Windows. Voir le [périmètre produit](../01-PRODUIT.md) et l’[architecture](../02-ARCHITECTURE.md).
 - **Travail à réaliser :** ajouter les réglages à l’interface et enregistrer les préférences pour les retrouver après relance.
