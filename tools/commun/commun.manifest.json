@@ -45,6 +45,7 @@
     { "chemin": ".githooks/pre-push", "sha256": "398ddd8366eabe31700c78965a9ce0ce65574ce4401a100d80ec9cc136132bd2" },
     { "chemin": ".gitignore", "sha256": "c8bde9002a51f51b675b2854944a495b24bbfa9e438d2abe7a53ea946fd4585c", "bloc": "#" },
     { "chemin": "CLAUDE.md", "sha256": "82d93aa559ce3dbcc2b519736ed3dd36a73636cd3429529a9c6322643e61632a" },
+    { "chemin": "tools/commun/Install-Xerj.ps1", "sha256": "e5a0b34683cc7da4020da11ce23e07f98946bf1ded00c3529965a20130e370e3" },
     { "chemin": "tools/commun/New-Icones.ps1", "sha256": "dd5744a51dd698c568d6865eddce1c931f5be67eab0fabfaa35cdcbd74275084" },
     { "chemin": "tools/commun/Test-Docs.ps1", "sha256": "b654388010b4c8cb4bcc0264f5bcc3bce449f72636d42d056f1109c3371fa4e4" },
     { "chemin": "tools/commun/Test-Liens.ps1", "sha256": "b43c4e5878f85d63c80798e3e49e1b78b4e19f8d8643a563f20728b1eba3fbf9" },
