@@ -151,7 +151,6 @@ Pour un projet à plusieurs phases, couches ou domaines.
 
 ## Projet
 
-- Finalité — Gérer indépendamment les fonds d’écran de deux moniteurs sous Windows 11.
 - Stack et cible — C++20, Win32, COM, CMake et MSVC x64.
 - Version : `VERSION`
 - Agent principal : Claude ; l'autre agent seulement en relecture ou en secours ([ADR-031](../_modele-projet/docs/adr/ADR-031-un-agent-principal-par-projet.md)).
