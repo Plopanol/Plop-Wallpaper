@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "declaration": "socle v8 ; profil complet ; modules livrable stockage",
+  "declaration": "socle v9 ; profil complet ; modules livrable stockage",
   "blocs": [
-    { "nom": "socle", "sha256": "ccc74a3b62034ff16a928efd2e3955023ec953146394afc3bce1184e472a6b5b" },
+    { "nom": "socle", "sha256": "e6c9f244e2f695c03d3fb39149bdc85ab0ba666d0a7b50c59930baf581a73e67" },
     { "nom": "profil-complet", "sha256": "66da65f94e533f4dd1d69cd7562d4344b9c6642fced8a3366a6c85fc4fbe9641" },
     { "nom": "livrable", "sha256": "cc5ecf55b8dfba1a90855054209f0149e56484a786e95f79b643f8f3eedcc063" },
     { "nom": "stockage", "sha256": "a8f46da58d09e501c080ea8ce9fdd659b64c6afcc0dfea383e73c2ad1fcb05cd" }
@@ -37,13 +37,13 @@
     { "chemin": ".claude/skills/orchestrer-tache/SKILL.md", "sha256": "b77d5c6c75144a42644c7f0425ac426ffaac0ab79acfcd3234d99c22f6a47789" },
     { "chemin": ".claude/skills/signaler-bug/SKILL.md", "sha256": "3db814fcaefef4368e7aa70def328483ef6e4d7613eae7d2789f7c4038979785" },
     { "chemin": ".claude/skills/xerj/SKILL.md", "sha256": "4d8871625227a350156ee8352ffdc866a71ae3c2c58bcdaa11c06cdfd141b054" },
-    { "chemin": ".codex/config.toml", "sha256": "4d041f724c2e6e43acab730c94eb6261348104481d3f9eb32070f8a948dc07b9", "bloc": "#" },
+    { "chemin": ".codex/config.toml", "sha256": "2e0518b4cdd40ad16ff0195adb60e5d23c2c673758cc6b01f51d630a3d2ee411", "bloc": "#" },
     { "chemin": ".codex/rules/commun.rules", "sha256": "728491fc222d7083c90345213ea86336b9323d9032380741ec01858ce1811618" },
-    { "chemin": ".editorconfig", "sha256": "6a59032fce76c65bb33495843a5e10ebf429a1a932b3c0119a269539bdd0fffc", "bloc": "#" },
-    { "chemin": ".gitattributes", "sha256": "40d3de13a559535528c39a33192b1ec0e5f0f47671226104f731dc84a17cb2f8", "bloc": "#" },
+    { "chemin": ".editorconfig", "sha256": "eb51053d01d27cd2283aca1bcfff2d5e07ee58d1ad463d6250ec443fe6a22ea8", "bloc": "#" },
+    { "chemin": ".gitattributes", "sha256": "75559d888c0b88e13ebaa967258aa3d6f01c0c730f80fc473731a5bbbed0bbdf", "bloc": "#" },
     { "chemin": ".githooks/pre-commit", "sha256": "c4f79eae0f8fdfc02c95200704b7faee0ac88f78d18e9f7c27073e0927370ddc" },
     { "chemin": ".githooks/pre-push", "sha256": "5bd5fe01813856ea9f8a98001993b87590d54c31f70a30af0a2e3af7f7488768" },
-    { "chemin": ".gitignore", "sha256": "c8bde9002a51f51b675b2854944a495b24bbfa9e438d2abe7a53ea946fd4585c", "bloc": "#" },
+    { "chemin": ".gitignore", "sha256": "7d3dafb49b4b24ac566b48e6fbd3d2d5995dc0dec2e303b5884319a81fccc7d7", "bloc": "#" },
     { "chemin": "CLAUDE.md", "sha256": "82d93aa559ce3dbcc2b519736ed3dd36a73636cd3429529a9c6322643e61632a" },
     { "chemin": "tools/commun/Install-Xerj.ps1", "sha256": "e5a0b34683cc7da4020da11ce23e07f98946bf1ded00c3529965a20130e370e3" },
     { "chemin": "tools/commun/New-Icones.ps1", "sha256": "dd5744a51dd698c568d6865eddce1c931f5be67eab0fabfaa35cdcbd74275084" },
