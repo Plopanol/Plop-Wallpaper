@@ -1,6 +1,6 @@
 # Index des tâches
 
-La fiche fait foi pour le statut. La [roadmap](../03-ROADMAP.md) porte la prochaine tâche. Prochain identifiant libre : TASK-011.
+La fiche fait foi pour le statut. La [roadmap](../03-ROADMAP.md) porte la prochaine tâche. Prochain identifiant libre : TASK-012.
 
 ## Actives
 
@@ -8,7 +8,9 @@ Aucune.
 
 ## À faire
 
-Aucune.
+| ID | Titre | Statut | Phase | Priorité |
+|---|---|---|---|---|
+| [TASK-011](TASK-011-migrer-vers-une-installation-portable-commune.md) | Migrer vers une installation portable commune | À faire | Hors séquence | Normale |
 
 ## Reportées
 

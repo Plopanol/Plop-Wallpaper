@@ -58,6 +58,12 @@ Validation sur deux écrans, mesures CPU, mémoire et disque, puis construction 
 
 Jalon : les mesures sont consignées et la procédure de production du paquet est vérifiée.
 
+## Hors séquence - Migration de l'installation
+
+| Ordre | Livrable | Dépendances |
+|---|---|---|
+| [TASK-011](tasks/TASK-011-migrer-vers-une-installation-portable-commune.md) | Installation commune et migration préservant les données | Contrat commun d'installation |
+
 ## Prochaine tâche
 
-Aucune tâche planifiée.
+[TASK-011](tasks/TASK-011-migrer-vers-une-installation-portable-commune.md)
