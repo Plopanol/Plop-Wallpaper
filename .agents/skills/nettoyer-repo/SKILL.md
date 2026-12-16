@@ -1,6 +1,6 @@
 ---
 name: nettoyer-repo
-description: Inventorie ou nettoie les sorties de compilation, caches régénérables et journaux locaux désignés de Plop-Wallpaper, notamment Debug, Release, CMake et target.
+description: Inventorie ou nettoie les sorties de compilation, caches régénérables et journaux locaux désignés de Plop-Wallpaper, notamment Debug, Release, CMake, target et .tmp (fichiers temporaires des tests et des agents).
 ---
 
 # Nettoyer le dépôt

@@ -14,7 +14,7 @@ if ($LASTEXITCODE -ne 0 -or [IO.Path]::GetFullPath($gitRoot) -ne $repoPath) {
     throw "Racine Git introuvable ou différente : $repoPath"
 }
 
-$directories = 'build', 'target', 'debug', 'release', 'logs', '.cache', '.vs', 'CMakeFiles'
+$directories = '.tmp', 'build', 'target', 'debug', 'release', 'logs', '.cache', '.vs', 'CMakeFiles'
 $entries = Get-ChildItem -LiteralPath $repoPath -Force | Where-Object {
     ($_.PSIsContainer -and $_.Name -in $directories) -or
     (-not $_.PSIsContainer -and ($_.Extension -eq '.log' -or $_.Name -eq 'CMakeCache.txt'))
