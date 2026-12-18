@@ -1,6 +1,6 @@
 # TASK-011 - Migrer vers une installation portable commune
 
-- **Statut :** En cours
+- **Statut :** Terminée
 - **Phase :** Hors séquence
 - **Priorité :** Normale
 - **Dépendances :** synchronisation du socle commun et vérification de son applicabilité.
@@ -11,11 +11,11 @@
 - **Objectif :** rendre installation et mises à jour Windows compatibles avec la convention commune et migrer l'installation existante sans perte d'état ni rupture des raccourcis.
 - **Travail à réaliser :** inventorier les chemins et données, définir migration et retour arrière, adapter le code et l'emballage, tester sur une copie puis migrer l'installation existante. Préserver config.ini, erreurs.log, fonds générés et raccourci de démarrage.
 - **Critères d'acceptation :**
-  - [ ] Inventaire des données, paramètres, caches, raccourcis et chemins configurés documenté ; les emplacements explicitement choisis restent utilisables.
-  - [ ] Livrable et empreinte SHA-256 compatibles avec la convention et l'outil commun ; simulation sans modification de l'installation.
-  - [ ] Installation neuve et mise à jour sur copie représentative préservent données, réglages et raccourcis ; restauration vérifiée après échec provoqué.
-  - [ ] Installation existante migrée après sauvegarde vérifiée ; lancement et parcours essentiels vérifiés, résultats consignés.
-  - [ ] Documentation, index et roadmap à jour ; contrôles prescrits par AGENTS.md exécutés et résultats consignés.
+  - [x] Inventaire des données, paramètres, caches, raccourcis et chemins configurés documenté ; les emplacements explicitement choisis restent utilisables.
+  - [x] Livrable et empreinte SHA-256 compatibles avec la convention et l'outil commun ; simulation sans modification de l'installation.
+  - [x] Installation neuve et mise à jour sur copie représentative préservent données, réglages et raccourcis ; restauration vérifiée après échec provoqué.
+  - [x] Installation existante migrée après sauvegarde vérifiée ; lancement et parcours essentiels vérifiés, résultats consignés.
+  - [x] Documentation, index et roadmap à jour ; contrôles prescrits par AGENTS.md exécutés et résultats consignés.
 - **Risques :** écrasement de données, chemins codés en dur, application ouverte, paquet incompatible ou raccourci cassé ; sauvegarde, simulation et vérification sur copie avant migration réelle.
 - **Tests prévus :** tests de stockage et migration, SHA-256, simulation, installation neuve et mise à jour sur copie, restauration et lancement Windows ; préciser les commandes pendant le cadrage.
 
@@ -31,7 +31,7 @@ Pour une cible Windows compatible, utiliser le skill et l’outil synchronisés 
 |---|---|---|---|---|---|---|
 | 1 | Inventorier installation et distribution ; définir applicabilité, migration et retour arrière | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, AGENTS.md, src/, tests/, tools/livrable.ps1 | Socle synchronisé ; dépendances propres au projet | Présence du skill et de l’outil, inventaire et plan vérifiés | Fort / élevé | Fait |
 | 2 | Adapter les éléments applicables et tester sur environnement isolé | src/, tests/, tools/livrable.ps1, documentation de distribution | Lot 1 et plan validé | Contrôles du projet, empreinte et simulation, essais isolés adaptés | Fort / élevé | Fait |
-| 3 | Vérifier la migration applicable et consigner les preuves | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, documentation de distribution ; installation si applicable et autorisée | Lot 2 ; sauvegarde vérifiée et demande explicite si nécessaire | Préservation, restauration, lancement et parcours adaptés | Fort / élevé | En cours |
+| 3 | Vérifier la migration applicable et consigner les preuves | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, documentation de distribution ; installation si applicable et autorisée | Lot 2 ; sauvegarde vérifiée et demande explicite si nécessaire | Préservation, restauration, lancement et parcours adaptés | Fort / élevé | Fait |
 
 Ces chemins délimitent le périmètre initial : préciser les fichiers et commandes exacts lors du cadrage et faire valider le plan avant le lancement des lots.
 
@@ -123,18 +123,33 @@ Précautions communes : la génération du livrable et l'installation réelle ex
 
 ## Validation et preuves
 
-Preuves partielles du 2026-12-18 (lot 3 en cours ; installation réelle et lancement non faits).
+Preuves du 2026-12-18.
 
 - Version provisoire 0.1.15 posée à la main (commit d6b1c81) pour pouvoir générer le livrable avant la clôture ; la clôture ne l'incrémente pas de nouveau. Écart consenti par l'utilisateur.
 - Livrable généré sur demande : `livrable/Plop-Wallpaper-0.1.15-windows-x64.zip`, SHA-256 `4869722d64bd7205c4fc3078f5d4dc1e8138c0f088ba34d51af60418ae3b1175` ; contenu : PlopWallpaper.exe, CHANGELOG.md, LICENSE (sans config.example.ini) ; vérification `Verify-Livrable.ps1` conforme.
-- Essais sur copies sous `.tmp/task-011/` (scripts essais.ps1 et essais3.ps1), installation réelle de D:/Logiciels non touchée, application non lancée :
+- Essais sur copies sous `.tmp/task-011/` (scripts essais.ps1 et essais3.ps1), D:/Logiciels non touchée par ces essais :
   - installation neuve : `-WhatIf` liste 3 fichiers sans créer le dossier ; installation réelle OK, 3 fichiers ;
   - mise à jour d'une copie de D:/Logiciels/Plop-Wallpaper : `-WhatIf` sans modification ; seul CHANGELOG.md change ; config.ini, erreurs.log, fonds-générés/ et config.example.ini (resté en place) identiques ; l'exe installé est identique à celui du build ;
   - mise à jour avec exe différent : exe et CHANGELOG remplacés, exe final = build, reste inchangé ;
   - échec provoqué (CHANGELOG verrouillé, exe différent) : code 1, copie restaurée identique (manifeste SHA-256) ;
   - collision (dossier à la place de LICENSE) : refus, aucune modification, code 1.
-- Réussis : tests du projet 7 sur 7 (Release et Debug, lot 2), vérification rapide, contrôle complet (état avant version provisoire).
-- Non exécutés : installation réelle sur D:/Logiciels/Plop-Wallpaper (demande explicite et fermeture de l'application par l'utilisateur requises), lancement et parcours essentiels, contrôle complet final.
+- Réussis : tests du projet 7 sur 7 (Release et Debug, lot 2), vérification rapide, contrôle complet sur l'état final (2026-12-18).
+- Installation réelle sur D:/Logiciels/Plop-Wallpaper (demande explicite, application fermée par l'utilisateur) : sauvegarde `.tmp/task-011/sauvegarde/` identique (SHA-256), `-WhatIf` sans modification (1 fichier prévu), installation code 0 ; seul CHANGELOG.md change ; config.ini, erreurs.log, fonds-générés/, config.example.ini, LICENSE et exe inchangés, exe == build ; cible du raccourci Démarrage inchangée (D:\Logiciels\Plop-Wallpaper\PlopWallpaper.exe).
+- Lancement et parcours essentiels (zone de notification, réglages repris, rotation, instance unique, lancement avec Windows) : validés par l'utilisateur le 2026-12-18.
+
+## Consommation de tokens
+
+Mesure du 2026-12-18, lue dans les transcripts disponibles pour la branche `task/011-…` (`node tools/commun/tache.mjs tokens 011 --ecrire`). Pour Claude, hors appels faits en dehors de la branche de la tâche. Les tokens relus du cache dominent et coûtent environ dix fois moins que les autres : comparer deux tâches par ce total n'a de sens qu'à taille et modèle comparables.
+
+**Total : 4,3 M tokens**, 58 relevés de consommation, 1 session(s) ; sortie du modèle 0,0 M, cache écrit 0,2 M, cache relu 4,1 M.
+
+| Poste | Relevés | Tokens | Part |
+|---|---|---|---|
+| Session principale (orchestration, clôture) | 34 | 3,2 M | 74 % |
+| Lot 1 (sous-agents) | 11 | 0,6 M | 13 % |
+| Lot 2 (sous-agents) | 13 | 0,6 M | 13 % |
+
+Par modèle : Sonnet 3,2 M (74 %), Opus 1,1 M (26 %).
 
 ## Obstacles et reprise
 

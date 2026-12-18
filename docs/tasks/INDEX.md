@@ -4,9 +4,7 @@ La fiche fait foi pour le statut. La [roadmap](../03-ROADMAP.md) porte la procha
 
 ## Actives
 
-| ID | Titre | Statut | Phase | Priorité |
-|---|---|---|---|---|
-| [TASK-011](TASK-011-migrer-vers-une-installation-portable-commune.md) | Migrer vers une installation portable commune | En cours | Hors séquence | Normale |
+Aucune.
 
 ## À faire
 
@@ -20,6 +18,7 @@ Aucune.
 
 | ID | Titre | Statut | Phase | Priorité |
 |---|---|---|---|---|
+| [TASK-011](TASK-011-migrer-vers-une-installation-portable-commune.md) | Migrer vers une installation portable commune | Terminée | Hors séquence | Normale |
 | [TASK-010](TASK-010-corriger-les-chemins-de-stockage.md) | Éviter le raccourci dans le profil Windows | Abandonnée | Hors séquence | Normale |
 | [TASK-009](TASK-009-journal-erreurs.md) | Journaliser les erreurs | Terminée | Phase 4 — Persistance et événements Windows | Normale |
 | [TASK-001](TASK-001-initialiser-le-projet.md) | Initialiser le projet | Terminée | Phase 0 — Cadrage | Normale |
