@@ -1,12 +1,12 @@
 # TASK-011 - Migrer vers une installation portable commune
 
-- **Statut :** À faire
+- **Statut :** En cours
 - **Phase :** Hors séquence
 - **Priorité :** Normale
 - **Dépendances :** synchronisation du socle commun et vérification de son applicabilité.
 - **Modèle :** Fort
 - **XERJ :** oui
-- **Dernière mise à jour :** 2026-12-16
+- **Dernière mise à jour :** 2026-12-18
 - **Fichiers concernés :** stockage, livrable, installation, tests et documentation de distribution.
 - **Objectif :** rendre installation et mises à jour Windows compatibles avec la convention commune et migrer l'installation existante sans perte d'état ni rupture des raccourcis.
 - **Travail à réaliser :** inventorier les chemins et données, définir migration et retour arrière, adapter le code et l'emballage, tester sur une copie puis migrer l'installation existante. Préserver config.ini, erreurs.log, fonds générés et raccourci de démarrage.
@@ -29,15 +29,95 @@ Pour une cible Windows compatible, utiliser le skill et l’outil synchronisés 
 
 | Lot | Contenu | Fichiers | Préconditions | Contrôles | Modèle/effort | État |
 |---|---|---|---|---|---|---|
-| 1 | Inventorier installation et distribution ; définir applicabilité, migration et retour arrière | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, AGENTS.md, src/, tests/, tools/livrable.ps1 | Socle synchronisé ; dépendances propres au projet | Présence du skill et de l’outil, inventaire et plan vérifiés | Fort / élevé | À faire |
+| 1 | Inventorier installation et distribution ; définir applicabilité, migration et retour arrière | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, AGENTS.md, src/, tests/, tools/livrable.ps1 | Socle synchronisé ; dépendances propres au projet | Présence du skill et de l’outil, inventaire et plan vérifiés | Fort / élevé | Fait |
 | 2 | Adapter les éléments applicables et tester sur environnement isolé | src/, tests/, tools/livrable.ps1, documentation de distribution | Lot 1 et plan validé | Contrôles du projet, empreinte et simulation, essais isolés adaptés | Fort / élevé | À faire |
 | 3 | Vérifier la migration applicable et consigner les preuves | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, documentation de distribution ; installation si applicable et autorisée | Lot 2 ; sauvegarde vérifiée et demande explicite si nécessaire | Préservation, restauration, lancement et parcours adaptés | Fort / élevé | À faire |
 
 Ces chemins délimitent le périmètre initial : préciser les fichiers et commandes exacts lors du cadrage et faire valider le plan avant le lancement des lots.
 
+## Inventaire et plan
+
+Inventaire établi au lot 1 par lecture du code, sans exécution. `<exe>` désigne le dossier de `PlopWallpaper.exe`, obtenu par `GetModuleFileNameW` (src/main.cpp:817-824, src/error_log.cpp:37-42).
+
+### 1. Chemins lus ou écrits
+
+| Élément | Chemin réel | Dérivé de | Source |
+|---|---|---|---|
+| Réglages | `<exe>/config.ini`, lu et écrit ; créé en UTF-16 avec BOM au premier enregistrement | dossier de l'exe | src/main.cpp:78 ; src/settings.cpp:18-29, 117-141 (BOM 119-131) |
+| Dossiers et images par écran | valeurs `Folder`, `LastImage`, `PreviousFolderImage`, `UniqueImage` de `config.ini` : chemins absolus, lus seulement | choisis par l'utilisateur dans le sélecteur Windows | src/settings.cpp:49-54, 94-100 ; src/wallpapers.cpp:176-223 (214-217) |
+| Journal | `<exe>/erreurs.log` (UTF-8, ajout) ; roulement vers `<exe>/erreurs.1.log` au-delà de 1 Mo | dossier de l'exe | src/error_log.cpp:12, 35-55 (54), 72-87 |
+| Fonds générés (cache) | `<exe>/fonds-générés/{GUID}.bmp`, dossier créé au besoin ; le bitmap précédent n'est supprimé que s'il est dans ce dossier et nommé par un GUID ; le dernier reste utilisé par Windows | dossier de l'exe | src/main.cpp:77 ; src/wallpapers.cpp:250-261, 264, 275, 278-285 |
+| Raccourci de démarrage | `FOLDERID_Startup/Plop-Wallpaper.lnk` du compte ; présence lue au lancement, créé ou supprimé par la case « Lancer avec Windows » ; cible et dossier de travail = chemin absolu de l'exe au moment du clic | dossier Démarrage (admis) | src/startup.cpp:12-21, 25-38, 40-68 (59, 62) ; src/main.cpp:460-469, 871-878 |
+| Objets nommés | mutex `Local\Plop-Wallpaper.SingleInstance` et `Local\Plop-Wallpaper.ErrorLog` ; aucun fichier | noyau, session | src/main.cpp:899-910 ; src/error_log.cpp:44-53 |
+| Fichiers temporaires, registre | aucun dans `src/` : pas de `GetTempPath`, `SHGetKnownFolderPath` autre que Démarrage, `Reg*`, `HKEY` ni variable d'environnement | — | recherche dans src/ ; seule API système de réglages : `SystemParametersInfoW(SPI_GETHIGHCONTRAST)` en lecture (src/theme.cpp:21) |
+| Tests | `%TEMP%/plp*.tmp` (INI de test) et `%TEMP%/plp*.tmp.logs/erreurs*.log` | `GetTempPathW` | tests/regressions.cpp:157-161, 185-191 |
+
+Incertitude : `IDesktopWallpaper::SetWallpaper` (src/wallpapers.cpp:273) fait mémoriser par Windows le chemin du bitmap et une copie transcodée dans le profil ; c'est un comportement du système, non vérifié ici, et non un chemin fixé par l'application.
+
+### 2. Écarts avec la convention commune
+
+- Application : aucun écart. Tout l'état (config.ini, journaux, cache) est ancré dans le dossier de l'exe ; aucun défaut vers AppData, TEMP ou USERPROFILE ; le `.lnk` Démarrage est créé seulement à la demande. Les chemins d'images restent des emplacements choisis explicitement et ne sont pas déplacés.
+- Tests : tests/regressions.cpp:159 et 187 écrivent dans `%TEMP%`, contraire à la règle du socle (`.tmp/` du dépôt).
+- Emplacement : la convention impose `D:/Logiciels/Plop-Wallpaper/` ; l'emplacement de l'installation existante n'est pas connu (non exploré, voir questions). S'il diffère, le `.lnk` pointe vers l'ancien exe (src/startup.cpp:59, 62) et casse au déplacement.
+- Documentation : docs/RELEASE.md ne décrit que la production du paquet, pas l'installation ni la mise à jour.
+
+### 3. Compatibilité du paquet actuel
+
+| Point | Constat | Bloquant |
+|---|---|---|
+| Format et nom | ZIP `Plop-Wallpaper-<version>-windows-x64.zip` (tools/livrable.ps1:10), fichiers à la racine (tools/livrable.ps1:26-27) ; accepté (tools/commun/Install-Application.ps1:102-103, 144-146) | Non |
+| Empreinte | `<hash minuscule>  <nom>` en ASCII avec fin de ligne (tools/livrable.ps1:28-29) ; conforme à la regex et au contrôle du nom (Install-Application.ps1:89-94) | Non |
+| Exécutable | `PlopWallpaper.exe` fixe à la racine (tools/livrable.ps1:26) ; remplaçable (Install-Application.ps1:176) ; chemin stable, le `.lnk` reste valide si le dossier ne change pas | Non |
+| CHANGELOG.md, LICENSE | remplaçables (Install-Application.ps1:176) | Non |
+| config.example.ini | absent de la liste des fichiers remplaçables (Install-Application.ps1:176-177) : ignoré s'il est identique (175), mais une mise à jour qui le modifie, ou une copie installée retouchée, interrompt l'installation | Conditionnel : arbitrage Q1 |
+| Données utilisateur | config.ini, erreurs*.log, fonds-générés/ absents du paquet (tools/livrable.ps1:26) donc conservés (fichiers absents du livrable laissés en place) | Non |
+| Application ouverte | l'exe est ouvert en `FileShare.None` (Install-Application.ps1:218) : échec puis restauration si l'application tourne ; la fermer avant | Non, procédure |
+| Génération | `livrable.ps1` refuse un paquet existant pour la même version (tools/livrable.ps1:12-14) | Non |
+
+### 4. Applicabilité
+
+- Code applicatif : rien à changer pour le stockage.
+- Code de test : optionnel, déplacer les fichiers des tests de `%TEMP%` vers `.tmp/` (arbitrage Q2).
+- Emballage : rien si Q1 retient le maintien de config.example.ini tel quel ; sinon tools/livrable.ps1:26, 32 et docs/RELEASE.md.
+- Migration de données : aucune si l'installation existante est déjà `D:/Logiciels/Plop-Wallpaper/` (mise à jour en place par l'outil commun). Sinon : copie de config.ini, erreurs.log, erreurs.1.log et fonds-générés/ vers le nouveau dossier, puis recréation du `.lnk` (décocher et recocher « Lancer avec Windows » dans le nouvel exe, src/startup.cpp:40-68), l'ancien dossier conservé jusqu'à validation. Vérifier qu'aucun chemin de config.ini ne pointe dans l'ancien dossier.
+- Documentation : section d'installation dans docs/RELEASE.md.
+
+### 5. Plan de migration
+
+Précautions communes : la génération du livrable et l'installation réelle exigent chacune une demande explicite ; l'utilisateur ferme lui-même l'application (menu de la zone de notification), l'agent ne l'arrête pas. Une copie lancée pendant que l'application installée tourne se ferme aussitôt (instance unique, src/main.cpp:908-910) ; lancée seule, elle agit sur les vrais fonds d'écran et partage le `.lnk` Démarrage : ne pas toucher sa case de démarrage. Tout sous `.tmp/task-011/`, à ne pas nettoyer avant la fin de la tâche (l'outil de nettoyage du dépôt inclut `.tmp/`).
+
+**Lot 2 — adapter et tester sur copie**
+
+1. Fichiers selon arbitrages : tests/regressions.cpp (Q2 ; probablement CMakeLists.txt pour fixer le dossier de travail des tests, non lu) ; tools/livrable.ps1 (Q1) ; docs/RELEASE.md (section « Installation et mise à jour » : destination `D:/Logiciels/Plop-Wallpaper/`, `-WhatIf` d'abord, application fermée, fichiers conservés, raccourci).
+2. Contrôles : `node tools/commun/tache.mjs verif` ; build et tests du projet selon docs/06-CONVENTIONS.md (non lu dans ce lot).
+3. Livrable (sur demande) : `pwsh -NoProfile -File tools/livrable.ps1`, puis `$zip = 'livrable/Plop-Wallpaper-<version>-windows-x64.zip'`.
+4. Installation neuve simulée puis réelle sur copie :
+   `pwsh -NoProfile -File tools/commun/Install-Application.ps1 -Livrable $zip -Destination .tmp/task-011/neuve -WhatIf` (attendu : 4 fichiers listés, dossier non créé), puis sans `-WhatIf` ; vérifier les 4 fichiers et leurs SHA-256 contre l'archive.
+5. Mise à jour sur copie représentative : `Copy-Item -Recurse <installation existante> .tmp/task-011/maj` (lecture seule de l'original) ; manifeste avant `Get-ChildItem .tmp/task-011/maj -Recurse -File | Get-FileHash | Select-Object Path,Hash | Export-Csv .tmp/task-011/maj-avant.csv` ; `-WhatIf` puis installation ; manifeste après et comparaison (`Compare-Object`) : config.ini, erreurs*.log et fonds-générés/ inchangés, exe et CHANGELOG remplacés.
+6. Échec provoqué et restauration : nouvelle copie `.tmp/task-011/echec`, manifeste avant, puis
+   `$h = [IO.File]::Open((Convert-Path .tmp/task-011/echec/PlopWallpaper.exe), 'Open', 'Read', 'Read'); try { pwsh -NoProfile -File tools/commun/Install-Application.ps1 -Livrable $zip -Destination .tmp/task-011/echec } finally { $h.Dispose() }`
+   Attendu : code 1, CHANGELOG.md restauré (copié avant l'exe dans l'ordre trié), manifeste identique.
+7. Collision : retoucher `.tmp/task-011/maj2/config.example.ini` sur une copie ; attendu : refus « Fichier existant à préserver » sans modification.
+8. Lancement de la copie (validation manuelle par l'utilisateur, application installée fermée) : sauvegarder d'abord `Copy-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'Plop-Wallpaper.lnk') .tmp/task-011/lnk-avant/` si présent ; lancer `.tmp/task-011/maj/PlopWallpaper.exe` ; vérifier fenêtre, écrans, réglages repris de config.ini, rotation et zone de notification ; quitter.
+
+**Lot 3 — installation existante (sur demande explicite)**
+
+1. Application fermée par l'utilisateur. Sauvegarde : `Copy-Item -Recurse D:/Logiciels/Plop-Wallpaper .tmp/task-011/sauvegarde/install` et copie du `.lnk` dans `.tmp/task-011/sauvegarde/` ; manifestes source et copie identiques (`Compare-Object` sur les SHA-256).
+2. `pwsh -NoProfile -File tools/commun/Install-Application.ps1 -Livrable $zip -Destination D:/Logiciels/Plop-Wallpaper -WhatIf`, examen, puis installation sans `-WhatIf`.
+3. Vérifications : fichiers d'état inchangés (manifeste) ; SHA-256 de l'exe installé égal à celui de l'archive ; cible du raccourci `(New-Object -ComObject WScript.Shell).CreateShortcut(<lnk>).TargetPath` égale à `D:\Logiciels\Plop-Wallpaper\PlopWallpaper.exe` ; lancement et parcours essentiels par l'utilisateur ; résultats consignés dans « Validation et preuves ».
+4. Retour arrière : en cas d'échec, l'outil restaure lui-même (Install-Application.ps1:234-279) ; après une installation réussie mais rejetée, application fermée, recopier depuis `.tmp/task-011/sauvegarde/install` les seuls fichiers remplacés (exe, CHANGELOG.md, LICENSE) et le `.lnk`, puis vérifier le manifeste.
+5. Si l'installation existante n'est pas dans `D:/Logiciels/Plop-Wallpaper/` : installation neuve à cet emplacement, copie des fichiers d'état listés au §4, recréation du `.lnk` depuis le nouvel exe, ancien dossier conservé jusqu'à validation ; plan à confirmer après réponse à Q3.
+
+### Questions à arbitrer
+
+- Q1 : config.example.ini dans le paquet — le garder (une mise à jour qui le modifie sera refusée par l'outil commun), le retirer du paquet, ou demander au socle de l'ajouter aux fichiers remplaçables ?
+- Q2 : corriger dans cette tâche l'écriture des tests dans `%TEMP%` (tests/regressions.cpp:159, 187), ou l'inscrire dans docs/DETTE.md ?
+- Q3 : emplacement exact de l'installation existante et présence du raccourci Démarrage ?
+- Q4 : la sauvegarde réelle sous `.tmp/task-011/` (dans le dépôt, exposée au nettoyage) convient-elle, ou faut-il un autre emplacement choisi par l'utilisateur ?
+
 ## Journal des lots
 
-Aucun lot exécuté.
+- 2026-12-18 — Lot 1 fait : inventaire et plan ajoutés (section « Inventaire et plan »). Stockage déjà conforme ; écarts : tests écrivant dans %TEMP% et config.example.ini non remplaçable par l'outil. Questions Q1 à Q4 en attente de l'utilisateur.
 
 ## Validation et preuves
 
