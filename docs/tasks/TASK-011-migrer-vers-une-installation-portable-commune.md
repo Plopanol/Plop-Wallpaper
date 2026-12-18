@@ -31,7 +31,7 @@ Pour une cible Windows compatible, utiliser le skill et l’outil synchronisés 
 |---|---|---|---|---|---|---|
 | 1 | Inventorier installation et distribution ; définir applicabilité, migration et retour arrière | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, AGENTS.md, src/, tests/, tools/livrable.ps1 | Socle synchronisé ; dépendances propres au projet | Présence du skill et de l’outil, inventaire et plan vérifiés | Fort / élevé | Fait |
 | 2 | Adapter les éléments applicables et tester sur environnement isolé | src/, tests/, tools/livrable.ps1, documentation de distribution | Lot 1 et plan validé | Contrôles du projet, empreinte et simulation, essais isolés adaptés | Fort / élevé | Fait |
-| 3 | Vérifier la migration applicable et consigner les preuves | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, documentation de distribution ; installation si applicable et autorisée | Lot 2 ; sauvegarde vérifiée et demande explicite si nécessaire | Préservation, restauration, lancement et parcours adaptés | Fort / élevé | À faire |
+| 3 | Vérifier la migration applicable et consigner les preuves | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, documentation de distribution ; installation si applicable et autorisée | Lot 2 ; sauvegarde vérifiée et demande explicite si nécessaire | Préservation, restauration, lancement et parcours adaptés | Fort / élevé | En cours |
 
 Ces chemins délimitent le périmètre initial : préciser les fichiers et commandes exacts lors du cadrage et faire valider le plan avant le lancement des lots.
 
@@ -123,7 +123,18 @@ Précautions communes : la génération du livrable et l'installation réelle ex
 
 ## Validation et preuves
 
-Non exécutée.
+Preuves partielles du 2026-12-18 (lot 3 en cours ; installation réelle et lancement non faits).
+
+- Version provisoire 0.1.15 posée à la main (commit d6b1c81) pour pouvoir générer le livrable avant la clôture ; la clôture ne l'incrémente pas de nouveau. Écart consenti par l'utilisateur.
+- Livrable généré sur demande : `livrable/Plop-Wallpaper-0.1.15-windows-x64.zip`, SHA-256 `4869722d64bd7205c4fc3078f5d4dc1e8138c0f088ba34d51af60418ae3b1175` ; contenu : PlopWallpaper.exe, CHANGELOG.md, LICENSE (sans config.example.ini) ; vérification `Verify-Livrable.ps1` conforme.
+- Essais sur copies sous `.tmp/task-011/` (scripts essais.ps1 et essais3.ps1), installation réelle de D:/Logiciels non touchée, application non lancée :
+  - installation neuve : `-WhatIf` liste 3 fichiers sans créer le dossier ; installation réelle OK, 3 fichiers ;
+  - mise à jour d'une copie de D:/Logiciels/Plop-Wallpaper : `-WhatIf` sans modification ; seul CHANGELOG.md change ; config.ini, erreurs.log, fonds-générés/ et config.example.ini (resté en place) identiques ; l'exe installé est identique à celui du build ;
+  - mise à jour avec exe différent : exe et CHANGELOG remplacés, exe final = build, reste inchangé ;
+  - échec provoqué (CHANGELOG verrouillé, exe différent) : code 1, copie restaurée identique (manifeste SHA-256) ;
+  - collision (dossier à la place de LICENSE) : refus, aucune modification, code 1.
+- Réussis : tests du projet 7 sur 7 (Release et Debug, lot 2), vérification rapide, contrôle complet (état avant version provisoire).
+- Non exécutés : installation réelle sur D:/Logiciels/Plop-Wallpaper (demande explicite et fermeture de l'application par l'utilisateur requises), lancement et parcours essentiels, contrôle complet final.
 
 ## Obstacles et reprise
 
