@@ -1,5 +1,9 @@
 # Journal des changements
 
+## 0.1.15 — 2026-12-18
+
+- Retire l’exemple INI du paquet, documente l’installation et isole les tests dans `.tmp/`.
+
 ## 0.1.14 — 2026-11-16
 
 - Empêche un deuxième lancement dans la même session Windows.
