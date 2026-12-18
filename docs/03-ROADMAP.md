@@ -66,4 +66,4 @@ Jalon : les mesures sont consignées et la procédure de production du paquet es
 
 ## Prochaine tâche
 
-[TASK-011](tasks/TASK-011-migrer-vers-une-installation-portable-commune.md)
+Aucune tâche planifiée.
