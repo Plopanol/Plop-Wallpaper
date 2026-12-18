@@ -30,7 +30,7 @@ Pour une cible Windows compatible, utiliser le skill et l’outil synchronisés 
 | Lot | Contenu | Fichiers | Préconditions | Contrôles | Modèle/effort | État |
 |---|---|---|---|---|---|---|
 | 1 | Inventorier installation et distribution ; définir applicabilité, migration et retour arrière | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, AGENTS.md, src/, tests/, tools/livrable.ps1 | Socle synchronisé ; dépendances propres au projet | Présence du skill et de l’outil, inventaire et plan vérifiés | Fort / élevé | Fait |
-| 2 | Adapter les éléments applicables et tester sur environnement isolé | src/, tests/, tools/livrable.ps1, documentation de distribution | Lot 1 et plan validé | Contrôles du projet, empreinte et simulation, essais isolés adaptés | Fort / élevé | À faire |
+| 2 | Adapter les éléments applicables et tester sur environnement isolé | src/, tests/, tools/livrable.ps1, documentation de distribution | Lot 1 et plan validé | Contrôles du projet, empreinte et simulation, essais isolés adaptés | Fort / élevé | Fait |
 | 3 | Vérifier la migration applicable et consigner les preuves | docs/tasks/TASK-011-migrer-vers-une-installation-portable-commune.md, documentation de distribution ; installation si applicable et autorisée | Lot 2 ; sauvegarde vérifiée et demande explicite si nécessaire | Préservation, restauration, lancement et parcours adaptés | Fort / élevé | À faire |
 
 Ces chemins délimitent le périmètre initial : préciser les fichiers et commandes exacts lors du cadrage et faire valider le plan avant le lancement des lots.
@@ -118,6 +118,8 @@ Précautions communes : la génération du livrable et l'installation réelle ex
 ## Journal des lots
 
 - 2026-12-18 — Lot 1 fait : inventaire et plan ajoutés (section « Inventaire et plan »). Stockage déjà conforme ; écarts : tests écrivant dans %TEMP% et config.example.ini non remplaçable par l'outil. Questions Q1 à Q4 en attente de l'utilisateur.
+
+- 2026-12-18 — Lot 2 fait (partie code et doc) : tests déplacés de %TEMP% vers .tmp/tests (tests/regressions.cpp, CMakeLists.txt), config.example.ini retiré du paquet (tools/livrable.ps1), section « Installation et mise à jour » dans docs/RELEASE.md. Build Release et Debug sans avertissement, 7 tests sur 7. Essais d'installation sur copie reportés au lot 3 : ils exigent un nouveau livrable, à générer sur demande explicite.
 
 ## Validation et preuves
 

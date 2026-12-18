@@ -152,14 +152,52 @@ bool trayClick()
     return click.take() && !click.take();
 }
 
+// Test files live under the repository .tmp/ rather than %TEMP%, so that nothing
+// accumulates outside the repository; the directory is removed on every exit path.
+class TestDirectory final {
+public:
+    explicit TestDirectory(std::wstring_view name)
+    {
+        GUID id{};
+        wchar_t text[39]{};
+        if (FAILED(CoCreateGuid(&id)) || !StringFromGUID2(id, text, ARRAYSIZE(text))) {
+            return;
+        }
+        const auto candidate =
+            std::filesystem::path(PLOP_TEST_ROOT) / (std::wstring(name) + L"-" + std::wstring(text + 1, 36));
+        std::error_code error;
+        if (std::filesystem::create_directories(candidate, error)) {
+            path_ = candidate;
+        }
+    }
+    ~TestDirectory()
+    {
+        if (!path_.empty()) {
+            std::error_code error;
+            std::filesystem::remove_all(path_, error);
+        }
+    }
+    TestDirectory(const TestDirectory&) = delete;
+    TestDirectory& operator=(const TestDirectory&) = delete;
+
+    const std::filesystem::path& path() const { return path_; }
+
+private:
+    std::filesystem::path path_;
+};
+
 bool monitorMode()
 {
-    wchar_t directory[MAX_PATH]{};
-    wchar_t path[MAX_PATH]{};
-    const DWORD length = GetTempPathW(ARRAYSIZE(directory), directory);
-    if (!length || length >= ARRAYSIZE(directory) || !GetTempFileNameW(directory, L"plp", 0, path)) {
+    const TestDirectory directory{L"TASK-006-monitor-mode"};
+    if (directory.path().empty()) {
         return false;
     }
+    const auto file = directory.path() / L"config.ini";
+    // Same precondition as before: an existing empty INI file.
+    if (!std::ofstream(file, std::ios::binary)) {
+        return false;
+    }
+    const wchar_t* const path = file.c_str();
     const Monitor first{L"A", L"A"};
     const Monitor second{L"B", L"B"};
     const Settings settings{path};
@@ -176,19 +214,16 @@ bool monitorMode()
     const bool persisted = settings.saveRotation(settings.loadRotation()) == S_OK &&
         settings.saveMonitor(second, fixed) == S_OK &&
         settings.loadMonitor(first).rotates() && settings.loadMonitor(second).rotates();
-    DeleteFileW(path);
     return prepared && migrated && persisted;
 }
 
 bool errorLogRotation()
 {
-    wchar_t temp[MAX_PATH]{};
-    wchar_t path[MAX_PATH]{};
-    const DWORD length = GetTempPathW(ARRAYSIZE(temp), temp);
-    if (!length || length >= ARRAYSIZE(temp) || !GetTempFileNameW(temp, L"plp", 0, path)) {
+    const TestDirectory root{L"TASK-009"};
+    if (root.path().empty()) {
         return false;
     }
-    const std::filesystem::path directory = std::wstring(path) + L".logs";
+    const auto directory = root.path() / L"logs";
     const auto log = directory / L"erreurs.log";
     const auto archive = directory / L"erreurs.1.log";
     const auto read = [](const auto& file) {
@@ -215,19 +250,11 @@ bool errorLogRotation()
         read(archive).find("Premier roulement.") != std::string::npos &&
         read(log).ends_with("Second roulement.\r\n");
     const bool rejected = !appendErrorLog(log, message);
-    DeleteFileW(log.c_str());
-    DeleteFileW(archive.c_str());
-    RemoveDirectoryW(directory.c_str());
-    DeleteFileW(path);
     return replaced && rejected;
 }
 
-int main(int argc, char** argv)
+int run(std::string_view test)
 {
-    if (argc != 2) {
-        return 2;
-    }
-    const std::string_view test = argv[1];
     if (test == "BUG-006") {
         return monitorDetectionRecovery() ? 0 : 1;
     }
@@ -248,4 +275,18 @@ int main(int argc, char** argv)
         std::cerr << test << '\n';
     }
     return passed ? 0 : 1;
+}
+
+int main(int argc, char** argv)
+{
+    if (argc != 2) {
+        return 2;
+    }
+    // Catching here unwinds the test directories even when a filesystem call throws.
+    try {
+        return run(argv[1]);
+    } catch (const std::exception& error) {
+        std::cerr << argv[1] << ": " << error.what() << '\n';
+        return 1;
+    }
 }
